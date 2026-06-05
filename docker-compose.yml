@@ -1,0 +1,82 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: smartstudy-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-czs123456}
+      MYSQL_DATABASE: smartstudy_ai
+      TZ: Asia/Shanghai
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    command:
+      - --default-authentication-plugin=mysql_native_password
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-czs123456}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    container_name: smartstudy-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      vector-service:
+        condition: service_started
+    environment:
+      SERVER_PORT: 8080
+      DB_URL: jdbc:mysql://mysql:3306/smartstudy_ai?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-czs123456}
+      MAX_FILE_SIZE: 20MB
+      MAX_REQUEST_SIZE: 20MB
+      VECTOR_SERVICE_ENABLED: ${VECTOR_SERVICE_ENABLED:-true}
+      VECTOR_SERVICE_URL: ${VECTOR_SERVICE_URL:-http://vector-service:8000}
+      JWT_SECRET: ${JWT_SECRET:-SmartStudyAISecretKeyForLocalDevelopmentOnly20260505}
+      JWT_EXPIRE_SECONDS: ${JWT_EXPIRE_SECONDS:-604800}
+      AI_PROVIDER: ${AI_PROVIDER:-glm}
+      AI_BASE_URL: ${AI_BASE_URL:-https://open.bigmodel.cn/api/paas/v4/chat/completions}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-glm-4.7-flash}
+      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-25}
+      AI_EMBEDDING_PROVIDER: ${AI_EMBEDDING_PROVIDER:-openai-compatible}
+      AI_EMBEDDING_BASE_URL: ${AI_EMBEDDING_BASE_URL:-https://open.bigmodel.cn/api/paas/v4/embeddings}
+      AI_EMBEDDING_API_KEY: ${AI_EMBEDDING_API_KEY:-}
+      AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-embedding-3}
+      AI_EMBEDDING_DIMENSIONS: ${AI_EMBEDDING_DIMENSIONS:-1024}
+      TZ: Asia/Shanghai
+    ports:
+      - "18080:8080"
+
+  vector-service:
+    build:
+      context: ./python-ai-service
+    container_name: smartstudy-vector-service
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - vector-data:/data
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: smartstudy-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "5174:80"
+
+volumes:
+  mysql-data:
+  vector-data:

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.assistant.mapper.StudyPlanMapper">
+    <resultMap id="StudyPlanResultMap" type="com.example.assistant.entity.StudyPlan">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="goal" column="goal"/>
+        <result property="level" column="level"/>
+        <result property="content" column="content"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.example.assistant.entity.StudyPlan" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO study_plan(user_id, goal, level, content, status)
+        VALUES(#{userId}, #{goal}, #{level}, #{content}, #{status})
+    </insert>
+
+    <select id="findByUserId" resultMap="StudyPlanResultMap">
+        SELECT id, user_id, goal, level, content, status, create_time, update_time
+        FROM study_plan
+        WHERE user_id = #{userId}
+        ORDER BY id DESC
+    </select>
+
+    <select id="countByUserId" resultType="int">
+        SELECT COUNT(*) FROM study_plan WHERE user_id = #{userId}
+    </select>
+
+    <select id="countActiveByUserId" resultType="int">
+        SELECT COUNT(*) FROM study_plan WHERE user_id = #{userId} AND status = 'ACTIVE'
+    </select>
+
+    <update id="updateStatus">
+        UPDATE study_plan
+        SET status = #{status}
+        WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <delete id="deleteByIdAndUserId">
+        DELETE FROM study_plan
+        WHERE id = #{id} AND user_id = #{userId}
+    </delete>
+</mapper>

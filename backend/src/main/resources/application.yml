@@ -1,0 +1,40 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+jwt:
+  secret: ${JWT_SECRET:SmartStudyAISecretKeyForLocalDevelopmentOnly20260505}
+  expire-seconds: ${JWT_EXPIRE_SECONDS:604800}
+
+spring:
+  application:
+    name: smartstudy-ai-backend
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DB_URL:jdbc:mysql://localhost:3306/smartstudy_ai?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:czs123456}
+  servlet:
+    multipart:
+      max-file-size: ${MAX_FILE_SIZE:20MB}
+      max-request-size: ${MAX_REQUEST_SIZE:20MB}
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+vector:
+  service-url: ${VECTOR_SERVICE_URL:http://localhost:8000}
+  enabled: ${VECTOR_SERVICE_ENABLED:true}
+
+ai:
+  provider: ${AI_PROVIDER:glm}
+  base-url: ${AI_BASE_URL:https://open.bigmodel.cn/api/paas/v4/chat/completions}
+  api-key: ${AI_API_KEY:}
+  model: ${AI_MODEL:glm-4.7-flash}
+  timeout-seconds: ${AI_TIMEOUT_SECONDS:25}
+  embedding-provider: ${AI_EMBEDDING_PROVIDER:openai-compatible}
+  embedding-base-url: ${AI_EMBEDDING_BASE_URL:https://open.bigmodel.cn/api/paas/v4/embeddings}
+  embedding-api-key: ${AI_EMBEDDING_API_KEY:}
+  embedding-model: ${AI_EMBEDDING_MODEL:embedding-3}
+  embedding-dimensions: ${AI_EMBEDDING_DIMENSIONS:1024}

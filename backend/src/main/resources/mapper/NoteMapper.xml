@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.assistant.mapper.NoteMapper">
+    <resultMap id="NoteResultMap" type="com.example.assistant.entity.Note">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="tags" column="tags"/>
+        <result property="sourceType" column="source_type"/>
+        <result property="sourceId" column="source_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.example.assistant.entity.Note" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO note(user_id, title, content, tags, source_type, source_id)
+        VALUES(#{userId}, #{title}, #{content}, #{tags}, #{sourceType}, #{sourceId})
+    </insert>
+
+    <update id="update" parameterType="com.example.assistant.entity.Note">
+        UPDATE note
+        SET title = #{title}, content = #{content}, tags = #{tags}
+        WHERE id = #{id} AND user_id = #{userId}
+    </update>
+
+    <select id="findByUserId" resultMap="NoteResultMap">
+        SELECT id, user_id, title, content, tags, source_type, source_id, create_time, update_time
+        FROM note
+        WHERE user_id = #{userId}
+        ORDER BY update_time DESC, id DESC
+    </select>
+
+    <select id="search" resultMap="NoteResultMap">
+        SELECT id, user_id, title, content, tags, source_type, source_id, create_time, update_time
+        FROM note
+        WHERE user_id = #{userId}
+          AND (title LIKE CONCAT('%', #{keyword}, '%') OR content LIKE CONCAT('%', #{keyword}, '%') OR tags LIKE CONCAT('%', #{keyword}, '%'))
+        ORDER BY update_time DESC, id DESC
+    </select>
+
+    <select id="countByUserId" resultType="int">
+        SELECT COUNT(*) FROM note WHERE user_id = #{userId}
+    </select>
+
+    <select id="findByIdAndUserId" resultMap="NoteResultMap">
+        SELECT id, user_id, title, content, tags, source_type, source_id, create_time, update_time
+        FROM note
+        WHERE id = #{id} AND user_id = #{userId}
+        LIMIT 1
+    </select>
+
+    <delete id="deleteByIdAndUserId">
+        DELETE FROM note
+        WHERE id = #{id} AND user_id = #{userId}
+    </delete>
+</mapper>

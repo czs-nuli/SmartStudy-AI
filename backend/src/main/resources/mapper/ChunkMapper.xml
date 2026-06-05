@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.assistant.mapper.ChunkMapper">
+    <resultMap id="ChunkResultMap" type="com.example.assistant.entity.Chunk">
+        <id property="id" column="id"/>
+        <result property="documentId" column="document_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="content" column="content"/>
+        <result property="embedding" column="embedding"/>
+        <result property="chunkIndex" column="chunk_index"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <insert id="insertBatch">
+        INSERT INTO chunk(document_id, user_id, content, embedding, chunk_index)
+        VALUES
+        <foreach collection="chunks" item="chunk" separator=",">
+            (#{chunk.documentId}, #{chunk.userId}, #{chunk.content}, #{chunk.embedding}, #{chunk.chunkIndex})
+        </foreach>
+    </insert>
+
+    <select id="findByUserId" resultMap="ChunkResultMap">
+        SELECT id, document_id, user_id, content, embedding, chunk_index, create_time
+        FROM chunk
+        WHERE user_id = #{userId}
+        ORDER BY document_id DESC, chunk_index ASC
+    </select>
+
+    <select id="countByUserId" resultType="int">
+        SELECT COUNT(*) FROM chunk WHERE user_id = #{userId}
+    </select>
+
+    <select id="findAllWithEmbedding" resultMap="ChunkResultMap">
+        SELECT id, document_id, user_id, content, embedding, chunk_index, create_time
+        FROM chunk
+        WHERE embedding IS NOT NULL AND embedding != ''
+    </select>
+
+    <select id="findByIds" resultMap="ChunkResultMap">
+        SELECT id, document_id, user_id, content, embedding, chunk_index, create_time
+        FROM chunk
+        WHERE user_id = #{userId}
+          AND id IN
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="findByDocumentIdAndUserId" resultMap="ChunkResultMap">
+        SELECT id, document_id, user_id, content, embedding, chunk_index, create_time
+        FROM chunk
+        WHERE document_id = #{documentId} AND user_id = #{userId}
+        ORDER BY chunk_index ASC
+    </select>
+
+    <update id="updateEmbedding">
+        UPDATE chunk
+        SET embedding = #{embedding}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteByDocumentIdAndUserId">
+        DELETE FROM chunk
+        WHERE document_id = #{documentId} AND user_id = #{userId}
+    </delete>
+</mapper>
